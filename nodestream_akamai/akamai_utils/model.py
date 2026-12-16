@@ -70,6 +70,8 @@ class PropertyDescription:
     deeplink: str | None = None
     cloudlet_policies: List[int] = field(default_factory=list)
     cp_codes: List[int] = field(default_factory=list)
+    custom_override_id: str | None = None
+    custom_override_name: str | None = None
 
     @property
     def origin_count(self):

@@ -1,6 +1,10 @@
+import copy
+from unittest.mock import patch
+
 import pytest
 
 from nodestream_akamai.akamai_utils import Origin
+from nodestream_akamai.akamai_utils.model import AkamaiPropertyResponse
 from nodestream_akamai.akamai_utils.property_client import AkamaiPropertyClient
 from tests.akamai_utils.rulesdata import (
     rule_tree_488011,
@@ -239,3 +243,45 @@ def test_live_searchRuleTreeForSiteshield(client):
 def test_live_searchRuleTreeForCpCodes(client):
     assert client.searchRuleTreeForCpCodes(rule_tree_488011["rules"]) == [640994]
     assert client.searchRuleTreeForCpCodes(rule_tree_643957["rules"]) == [752101]
+
+
+def _describe_with_override(client, custom_override=None, with_key=True):
+    tree = copy.deepcopy(CRITERIA_RULE)
+    tree["ruleFormat"] = "v2024-01-09"
+    if with_key:
+        tree["rules"]["customOverride"] = custom_override
+    prop = AkamaiPropertyResponse(
+        propertyId="prp_1",
+        propertyName="test-property",
+        productionVersion=1,
+        hostnames=[],
+    )
+    with patch.object(client, "get_rule_tree", return_value=tree):
+        return client.describePropertyByDict(prop, 1)
+
+
+def test_describe_property_reads_custom_override(client):
+    result = _describe_with_override(
+        client,
+        {"overrideId": "cbo_465903994", "name": "embargo_geo_blocking "},
+    )
+    assert result.custom_override_id == "cbo_465903994"
+    assert result.custom_override_name == "embargo_geo_blocking"
+
+
+def test_describe_property_without_custom_override(client):
+    result = _describe_with_override(client, with_key=False)
+    assert result.custom_override_id is None
+    assert result.custom_override_name is None
+
+
+def test_describe_property_custom_override_id_only(client):
+    result = _describe_with_override(client, {"overrideId": "cbo_1"})
+    assert result.custom_override_id == "cbo_1"
+    assert result.custom_override_name is None
+
+
+def test_describe_property_empty_custom_override(client):
+    result = _describe_with_override(client, {})
+    assert result.custom_override_id is None
+    assert result.custom_override_name is None
