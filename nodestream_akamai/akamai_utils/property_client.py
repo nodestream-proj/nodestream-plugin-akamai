@@ -258,7 +258,6 @@ class AkamaiPropertyClient(AkamaiApiClient):
 
         # Custom override on the root rule (e.g. embargo country blocking)
         customOverride = ruleTree["rules"].get("customOverride") or {}
-        customOverrideName = customOverride.get("name")
 
         return PropertyDescription(
             id=prop.propertyId,
@@ -275,9 +274,7 @@ class AkamaiPropertyClient(AkamaiApiClient):
             deeplink=prop.deeplink,
             cp_codes=cpCodes,
             custom_override_id=customOverride.get("overrideId"),
-            custom_override_name=(
-                customOverrideName.strip() if customOverrideName else None
-            ),
+            custom_override_name=(customOverride.get("name") or "").strip() or None,
         )
 
     def searchAllProperties(self):

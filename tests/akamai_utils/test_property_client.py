@@ -285,3 +285,8 @@ def test_describe_property_empty_custom_override(client):
     result = _describe_with_override(client, {})
     assert result.custom_override_id is None
     assert result.custom_override_name is None
+
+
+def test_describe_property_blank_custom_override_name(client):
+    result = _describe_with_override(client, {"overrideId": "cbo_1", "name": "  "})
+    assert result.custom_override_name is None
