@@ -20,7 +20,7 @@
       properties:
         name: !jmespath 'name'
         version: !jmespath 'version'
-        rule_format: !jmespath 'ruleFormat'
+        rule_format: !jmespath 'rule_format'
         deeplink: !jmespath 'deeplink'
         custom_override_id: !jmespath 'custom_override_id'
         custom_override_name: !jmespath 'custom_override_name'
