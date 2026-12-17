@@ -1,7 +1,7 @@
 import copy
-from unittest.mock import patch
 
 import pytest
+import responses
 
 from nodestream_akamai.akamai_utils import Origin
 from nodestream_akamai.akamai_utils.model import AkamaiPropertyResponse
@@ -64,7 +64,7 @@ CRITERIA_RULE = {
 @pytest.fixture
 def client():
     return AkamaiPropertyClient(
-        base_url="url",
+        base_url="https://fake.example.com",
         client_token="ctoken",
         client_secret="client",
         access_token="atoken",
@@ -256,7 +256,12 @@ def _describe_with_override(client, custom_override=None, with_key=True):
         productionVersion=1,
         hostnames=[],
     )
-    with patch.object(client, "get_rule_tree", return_value=tree):
+    with responses.RequestsMock() as rsps:
+        rsps.add(
+            method="GET",
+            url="https://fake.example.com/papi/v1/properties/prp_1/versions/1/rules",
+            json=tree,
+        )
         return client.describePropertyByDict(prop, 1)
 
 
