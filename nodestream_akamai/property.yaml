@@ -10,6 +10,8 @@
     interpretations:
     - type: source_node
       node_type: AkamaiProperty
+      additional_types:
+      - Proxy
       normalization:
         do_remove_trailing_dots: true
       key:
@@ -18,9 +20,11 @@
       properties:
         name: !jmespath 'name'
         version: !jmespath 'version'
-        rule_format: !jmespath 'ruleFormat'
+        rule_format: !jmespath 'rule_format'
         deeplink: !jmespath 'deeplink'
         tags: !jmespath 'tags'
+        custom_override_id: !jmespath 'custom_override_id'
+        custom_override_name: !jmespath 'custom_override_name'
     - type: relationship
       node_type: Endpoint
       node_key: 
