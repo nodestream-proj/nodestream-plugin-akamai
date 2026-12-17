@@ -46,7 +46,9 @@ async def test_extract_records_fail_other(extractor):
     extractor.client.list_all_properties = Mock(
         return_value=[
             None,
-            _make_prop(productionVersion=1, propertyName="test-name", propertyId="1234"),
+            _make_prop(
+                productionVersion=1, propertyName="test-name", propertyId="1234"
+            ),
         ]
     )
     extractor.client.describePropertyByDict = Mock(side_effect=KeyError)
