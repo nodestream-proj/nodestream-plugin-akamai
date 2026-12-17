@@ -247,7 +247,7 @@ def test_live_searchRuleTreeForCpCodes(client):
 
 def _describe_with_override(client, custom_override=None, with_key=True):
     tree = copy.deepcopy(CRITERIA_RULE)
-    tree["ruleFormat"] = "v2024-01-09"
+    tree["ruleFormat"] = "v2024-01-09"  # describePropertyByDict reads it, no default
     if with_key:
         tree["rules"]["customOverride"] = custom_override
     prop = AkamaiPropertyResponse(
