@@ -841,12 +841,12 @@ class AkamaiPropertyClient(AkamaiApiClient):
 
         return records
 
-    def searchAkamaiRuleTreeForTags(self, rule_tree: dict) -> str:
+    def searchAkamaiRuleTreeForTags(self, ruleTree: dict) -> str:
         """
         Extracts tags from the comments of any top-level rule named tags. Tags are expected to be in JSON format
         """
         tags_rule = [
-            rule for rule in rule_tree["children"] if rule["name"].lower() == "tags"
+            rule for rule in ruleTree["children"] if rule["name"].lower() == "tags"
         ]
         tags = ""
         if (
