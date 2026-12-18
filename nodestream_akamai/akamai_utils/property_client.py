@@ -1,4 +1,5 @@
 import itertools
+import json
 import logging
 import re
 from typing import Any, ClassVar, List, Tuple
@@ -256,6 +257,17 @@ class AkamaiPropertyClient(AkamaiApiClient):
         # CP Codes
         cpCodes = self.searchRuleTreeForCpCodes(ruleTree=ruleTree["rules"])
 
+        # Tags
+        tags = self.searchAkamaiRuleTreeForTags(ruleTree=ruleTree["rules"])
+        # -- Format
+        if tags:
+            # Attempt to convert to dict, then back to minimised json
+            try:
+                tags_dict = json.loads(tags)
+                tags = json.dumps(tags_dict, separators=(",", ":"))
+            except json.JSONDecodeError:
+                tags = tags.strip()  # If not JSON, just strip whitespace
+
         # Custom override on the root rule (e.g. embargo country blocking)
         customOverride = ruleTree["rules"].get("customOverride") or {}
 
@@ -273,6 +285,7 @@ class AkamaiPropertyClient(AkamaiApiClient):
             hostnames=hostnames,
             deeplink=prop.deeplink,
             cp_codes=cpCodes,
+            tags=tags,
             custom_override_id=customOverride.get("overrideId"),
             custom_override_name=(customOverride.get("name") or "").strip() or None,
         )
@@ -827,6 +840,23 @@ class AkamaiPropertyClient(AkamaiApiClient):
             )
 
         return records
+
+    def searchAkamaiRuleTreeForTags(self, ruleTree: dict) -> str:
+        """
+        Extracts tags from the comments of any top-level rule named tags. Tags are expected to be in JSON format
+        """
+        tags_rule = [
+            rule for rule in ruleTree["children"] if rule["name"].lower() == "tags"
+        ]
+        tags = ""
+        if (
+            len(tags_rule) > 0
+            and "comments" in tags_rule[0]
+            and tags_rule[0]["comments"]
+        ):
+            tags = tags_rule[0]["comments"]
+
+        return tags
 
     def buildPropertyResponse(
         self, propertyId: str, hostnames: list
